@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexFX Terminal — Forex Analysis & Standard Candlestick Trading App</title>
+  <meta name="description" content="Analyze instant forex market conditions with standard-color candlesticks, multi-indicator BUY/SELL signals, ATR stop-loss/take-profit levels, and simulated execution." />
+  <link rel="icon" type="image/png" href="assets/icon_512.png" />
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-surface: #111827;
+      --bg-card: #161f30;
+      --border: #26334d;
+      --green: #00c853;
+      --green-bright: #00e676;
+      --red: #ff3b5c;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    header {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+    }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .brand span { color: var(--cyan); }
+    .nav-links { display: flex; gap: 22px; font-size: 0.95rem; font-weight: 600; }
+    .nav-links a { color: var(--text-secondary); }
+    .nav-links a:hover { color: var(--text-primary); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 44px;
+      background: radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.12), transparent 55%),
+                  radial-gradient(circle at 15% 40%, rgba(0, 200, 83, 0.10), transparent 45%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--cyan);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .lead { color: var(--text-secondary); font-size: 1.08rem; margin-bottom: 26px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-secondary { background: var(--bg-card); color: var(--text-primary); border-color: var(--border); }
+
+    .banner-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .banner-card img { width: 100%; display: block; }
+
+    /* Features */
+    .section { padding: 52px 0; }
+    .section-title { font-size: 1.8rem; margin-bottom: 10px; }
+    .section-sub { color: var(--text-secondary); margin-bottom: 28px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 8px; color: var(--cyan); }
+    .card p { color: var(--text-secondary); font-size: 0.94rem; }
+    .badge-buy { color: var(--green-bright); font-weight: 800; }
+    .badge-sell { color: var(--red); font-weight: 800; }
+
+    /* Screenshots */
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .shot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+    .shot-card img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .shot-card span { color: var(--text-secondary); font-size: 0.88rem; font-weight: 600; }
+
+    /* Disclaimer */
+    .disclaimer {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    .disclaimer strong { color: var(--amber); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      margin-top: 40px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    .footer-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .footer-links { display: flex; gap: 18px; }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <img src="assets/icon_512.png" alt="ApexFX Terminal Icon" />
+        <div>APEX<span>FX</span> TERMINAL</div>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Disclaimer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">ANDROID FOREX ANALYZER • V1.0.0</div>
+          <h1>Instant Market Conditions &amp; Standard-Color Candlesticks.</h1>
+          <p class="lead">
+            Built for technical forex analysis and disciplined execution. Inspect crisp
+            <span class="badge-buy">Emerald Green</span> and <span class="badge-sell">Crimson Red</span>
+            candlesticks, read real-time <strong>BUY / SELL</strong> confluence scores, and calibrate
+            risk with ATR-driven Stop Loss &amp; Take Profit setups.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="ApexFX-Terminal-1.0.0-release.apk" download>Download Release APK</a>
+            <a class="btn btn-secondary" href="#screenshots">View Terminal Screens</a>
+          </div>
+        </div>
+        <div class="banner-card">
+          <img src="assets/banner_1024x500.png" alt="ApexFX Terminal Feature Banner" />
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <h2 class="section-title">Institutional-Grade Mobile Toolkit</h2>
+        <p class="section-sub">Every indicator, price level, and execution control built natively in Kotlin &amp; Jetpack Compose.</p>
+        <div class="cards">
+          <div class="card">
+            <h3>Standard Candlestick Engine</h3>
+            <p>Green bullish &amp; red bearish bars with high/low wicks, horizontal pan, zoom controls, tap OHLC crosshair, EMA 9/21, Bollinger Bands, and RSI (14).</p>
+          </div>
+          <div class="card">
+            <h3>Instant Buy &amp; Sell Signals</h3>
+            <p>Composite scoring across EMA trend, MACD histogram, RSI momentum, Bollinger position, and candlestick patterns with Confidence % and Market Regime classification.</p>
+          </div>
+          <div class="card">
+            <h3>Multi-Timeframe &amp; Risk Sizing</h3>
+            <p>Check 5m, 15m, 1H, 4H, and 1D alignment side-by-side and auto-compute optimal lot sizes (0.01–50.00) from your account equity and risk %.</p>
+          </div>
+          <div class="card">
+            <h3>$10,000 Paper Trading Desk</h3>
+            <p>Test strategies across EUR/USD, GBP/USD, USD/JPY, XAU/USD, USD/CHF, AUD/USD, and EUR/JPY with live floating P&amp;L and automatic SL/TP execution.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots" class="section">
+      <div class="container">
+        <h2 class="section-title">Terminal Screenshots</h2>
+        <p class="section-sub">Live charting, instant BUY/SELL signals, quantitative confluence, and portfolio tracking.</p>
+        <div class="shots-grid">
+          <div class="shot-card">
+            <img src="assets/screenshots/screenshot_01_live_candlestick_terminal.png" alt="Live Candlestick Terminal" />
+            <span>1. Live Candlesticks &amp; BUY Signal</span>
+          </div>
+          <div class="shot-card">
+            <img src="assets/screenshots/screenshot_02_sell_signal_setup.png" alt="Bearish Sell Setup" />
+            <span>2. Bearish Reversal &amp; SELL Setup</span>
+          </div>
+          <div class="shot-card">
+            <img src="assets/screenshots/screenshot_03_multi_timeframe_intel.png" alt="Multi-Timeframe Analysis" />
+            <span>3. Multi-Timeframe &amp; Lot Calculator</span>
+          </div>
+          <div class="shot-card">
+            <img src="assets/screenshots/screenshot_04_institutional_risk_positions.png" alt="Positions & Ledger" />
+            <span>4. Open Positions &amp; Closed Ledger</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="disclaimer">
+          <strong>Educational &amp; Paper-Trading Disclosure:</strong> ApexFX Terminal is a simulated forex market analysis and educational trading tool. It does not accept real-money deposits, execute live brokerage trades, or provide regulated investment advice.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-flex">
+      <div>© 2026 Lalith Madanayake • ApexFX Terminal (`com.apexfx.trader`)</div>
+      <div class="footer-links">
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Risk Disclaimer</a>
+        <a href="mailto:lmadanayake@gmail.com">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
